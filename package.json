@@ -1,0 +1,9 @@
+{
+  "name": "sub-at-war",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HMS Venturer vs. U-864, February 1945. A periscope submarine game for phones.",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

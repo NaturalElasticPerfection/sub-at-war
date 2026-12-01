@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#05080b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sub at War">
+  <title>Sub at War</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ============ FIRST TAP (phones need a tap before sound can play) ============ -->
+  <section id="screen-boot" class="screen active">
+    <div class="boot-inner">
+      <div class="title-small">ADMIRALTY — MOST SECRET</div>
+      <h1 class="title">SUB AT WAR</h1>
+      <div class="subtitle-line">HMS VENTURER vs. U-864 · FEBRUARY 1945</div>
+      <button id="btn-boot" class="big">TAP TO BEGIN</button>
+      <div class="hint">Best played in landscape with headphones.</div>
+    </div>
+  </section>
+
+  <!-- ============ MAIN MENU ============ -->
+  <section id="screen-menu" class="screen">
+    <div class="menu-art"><svg id="captain-art" viewBox="0 0 400 400" aria-hidden="true"></svg></div>
+    <div class="menu-col">
+      <div class="title-small">ADMIRALTY — MOST SECRET</div>
+      <h1 class="title">SUB AT WAR</h1>
+      <div class="subtitle-line">HMS VENTURER vs. U-864 · FEBRUARY 1945</div>
+      <button id="btn-new" class="big">NEW DEPLOYMENT</button>
+      <button id="btn-load" class="big">CONTINUE / LOAD</button>
+      <button id="btn-controls" class="big">CONTROLS: JOYSTICK</button>
+      <button id="btn-help" class="big">HOW TO PLAY</button>
+      <button id="btn-exit" class="big dim">EXIT</button>
+    </div>
+  </section>
+
+  <!-- ============ BRIEFING ============ -->
+  <section id="screen-briefing" class="screen">
+    <div class="briefing">
+      <div class="title-small">PATROL ORDERS · HMS VENTURER (P68)</div>
+      <div id="briefing-text" class="briefing-text"></div>
+      <button id="btn-dive" class="big">DIVE! DIVE! DIVE!</button>
+    </div>
+  </section>
+
+  <!-- ============ HOW TO PLAY ============ -->
+  <section id="screen-help" class="screen">
+    <div class="briefing scroll">
+      <div class="title-small">HOW TO PLAY</div>
+      <div class="briefing-text help">
+        <p><b>Goal:</b> sink U-864 before she escapes into the North Sea. Sink the two destroyers too for a great victory. Leave the fishermen alone.</p>
+        <p><b>Look around:</b> the joystick in the bottom-left corner turns the periscope (left/right) and raises or lowers it (up/down). Or switch Controls to Gyroscope in the main menu and turn your phone.</p>
+        <p><b>Under water the periscope is black.</b> Go to periscope depth (Orders &gt; Up &gt; Periscope depth) and raise it to see. Raised periscope near the enemy can be spotted.</p>
+        <p><b>ORDERS</b> steer and dive. <b>ACTIONS</b> load and fire torpedoes, control engines and speed, quiet the crew, release oxygen and oil, give rum, ping, surrender.</p>
+        <p><b>Torpedoes</b> fire along the periscope line (within 90° of the bow) and run at your current depth. Against a submerged U-boat, match her depth. Surface ships are hit at any depth.</p>
+        <p><b>SONAR</b> shows what your hydrophones hear and a chart. <b>LISTEN</b> mutes the boat so you can hear the targets; turn the periscope towards a sound and it gets louder.</p>
+        <p><b>Noise</b> gives you away: diesels on the surface, high speed, a chatty or drunk crew. Deeper is quieter. The harbour is guarded and mined; U-864 knows the safe channel.</p>
+        <p><b>Hunted?</b> Go deep, go quiet, stop the motors. Release oxygen and oil to fake your death (about 70% chance they believe it).</p>
+        <p>Return from deployment from the pause menu when no enemy is near. A patrol lasts at most 30 minutes.</p>
+        <p>Desktop keys: arrows = periscope, F = fire, L = listen, S = sonar, Z = zoom, Esc = pause.</p>
+      </div>
+      <button id="btn-help-back" class="big">BACK</button>
+    </div>
+  </section>
+
+  <!-- ============ THE GAME ============ -->
+  <section id="screen-game" class="screen">
+    <canvas id="view"></canvas>
+
+    <div id="hud-top">
+      <div class="hud-cell"><span class="k">DEPTH</span><span id="h-depth" class="v">0 m</span></div>
+      <div class="hud-cell"><span class="k">HEADING</span><span id="h-heading" class="v">060</span></div>
+      <div class="hud-cell"><span class="k">SPEED</span><span id="h-speed" class="v">0 kn</span></div>
+      <div class="hud-cell"><span class="k">SCOPE</span><span id="h-scope" class="v">060</span></div>
+      <div class="hud-cell"><span class="k">TUBES</span><span id="h-tubes" class="v">●●●●</span></div>
+      <div class="hud-bars">
+        <div class="bar"><span>HULL</span><i id="b-hull"></i></div>
+        <div class="bar"><span>O₂</span><i id="b-oxy"></i></div>
+        <div class="bar"><span>MORALE</span><i id="b-morale"></i></div>
+      </div>
+      <div id="h-badges"></div>
+      <button id="btn-pause" class="hud-btn" aria-label="Pause">II</button>
+    </div>
+
+    <div id="subtitles"></div>
+    <div id="listen-panel" class="hidden">
+      <div class="k">HYDROPHONES — LISTENING BEARING <span id="l-brg">000</span></div>
+      <div class="meter"><i id="l-meter"></i></div>
+      <div id="l-text" class="k">Only the sea...</div>
+    </div>
+
+    <div id="joystick"><div id="stick"></div></div>
+
+    <div id="side-buttons">
+      <button id="btn-orders" class="cmd">ORDERS</button>
+      <button id="btn-actions" class="cmd">ACTIONS</button>
+      <button id="btn-fire" class="cmd fire">FIRE</button>
+      <button id="btn-sonar" class="cmd">SONAR</button>
+      <button id="btn-listen" class="cmd">LISTEN</button>
+      <button id="btn-zoom" class="cmd small">ZOOM</button>
+    </div>
+
+    <!-- order / action menus are built here by ui.js -->
+    <div id="cmd-menu" class="hidden"></div>
+
+    <div id="sonar-panel" class="hidden">
+      <div class="sonar-head">
+        <button id="tab-sonar" class="tab active">SONAR</button>
+        <button id="tab-chart" class="tab">CHART</button>
+        <button id="btn-range" class="tab">RANGE</button>
+        <button id="btn-ping" class="tab">PING</button>
+        <button id="btn-sonar-close" class="tab">CLOSE</button>
+      </div>
+      <canvas id="sonar-canvas"></canvas>
+    </div>
+
+    <div id="pause-menu" class="overlay hidden">
+      <div class="menu-col">
+        <h2 class="title">PAUSED</h2>
+        <button id="btn-resume" class="big">RESUME</button>
+        <button id="btn-save" class="big">SAVE GAME</button>
+        <button id="btn-return" class="big">RETURN FROM DEPLOYMENT</button>
+        <div id="return-why" class="hint"></div>
+        <button id="btn-to-menu" class="big">MAIN MENU (saves)</button>
+        <button id="btn-exit2" class="big dim">EXIT (saves)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ END OF MISSION ============ -->
+  <section id="screen-end" class="screen">
+    <div class="briefing">
+      <div class="title-small">PATROL REPORT</div>
+      <h1 id="end-title" class="title"></h1>
+      <div id="end-text" class="briefing-text"></div>
+      <button id="btn-end-menu" class="big">MAIN MENU</button>
+    </div>
+  </section>
+
+  <section id="screen-exit" class="screen">
+    <div class="briefing"><div class="briefing-text">Patrol log closed. Your game is saved.<br>You can close this window now.</div>
+      <button id="btn-exit-back" class="big">BACK TO MENU</button></div>
+  </section>
+
+  <div id="rotate-hint">Turn your phone sideways for the best view.</div>
+
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
